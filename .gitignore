@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.wrangler/
+sounds/
+app/web/
+app/dist/
+*.syso
+ctest.html
+gtest.html
+gtest.js
+gtest2.html
+multi.html
+shots.js

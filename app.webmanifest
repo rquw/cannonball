@@ -1,0 +1,1 @@
+{ "name": "CANNONBALL", "short_name": "CANNONBALL", "start_url": "./", "display": "fullscreen", "background_color": "#0E2A35", "theme_color": "#0E2A35", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
