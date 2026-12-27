@@ -1,5 +1,5 @@
 // One picture for everything: the physics, the graphics card, the game. Lives as long as the page.
-import { physics } from "./physics.js"; import { Stage, View, V, M } from "./render.js"; import { Game, PORTRAIT, CHEST } from "./game.js"; import { Hud } from "./hud.js";
+import { physics } from "./physics.js"; import { Stage, View, V, M } from "./render.js"; import { Game, PORTRAIT, CHEST } from "./game.js"; import { Hud } from "./hud.js"; import { steady } from "./steady.js";
 const WIDE = 640, HIGH = WIDE / PORTRAIT;
 
 export class Scene {
@@ -8,10 +8,10 @@ export class Scene {
   /** a new game on an empty sea. on: what Game reports */
   play(on = {}) { this.ph.start(); this.st.cloud = []; this.st.lamps = []; this.st.hits = []; this.hud.words = []; this.queue = []; this.game = new Game(this.ph, this.st, { ...on, word: (t, c, h) => { if (!this.silent) this.hud.say(t, c, h); on.word?.(t, c); } }); this.mood(); return this.game; }
   mood(i = [0, 1, 2, 0, 3][Math.floor(Math.random() * 5)]) { this.st.setMood(i); }
-  start() { if (this.loop) return; this.at = performance.now(); const f = t => { this.loop = requestAnimationFrame(f); this.frame(t); }; this.loop = requestAnimationFrame(f); }
-  stop() { cancelAnimationFrame(this.loop); this.loop = 0; }
+  start() { if (this.halt) return; this.at = performance.now(); this.halt = steady(t => this.frame(t), () => !!this.needed?.()); }
+  stop() { this.halt?.(); this.halt = null; }
   frame(now) {
-    const gap = now - this.at; this.at = now; if (!this.game) return; const dt = Math.min(0.05, Math.max(0.001, gap / 1000)); this.pace(gap); this.draw(dt); this.each?.(now, dt);
+    const gap = now - this.at; this.at = now; if (!this.game) return; const dt = Math.min(0.05, Math.max(0.001, gap / 1000)); if (document.hidden) this.gaps = []; else this.pace(gap); this.draw(dt); this.each?.(now, dt);
   }
   draw(dt) {
     const c = this.canvas, d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.round(innerWidth * d)), h = Math.max(240, Math.round(innerHeight * d)), g = this.game, st = this.st; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.scale ??= Math.min(1, Math.sqrt(1.6e6 / (w * h))); this.hud.size(w, h); g.aspect = w / h; this.view.size(w * this.scale, h * this.scale);
