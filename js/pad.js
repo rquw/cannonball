@@ -20,7 +20,7 @@ export class Pad {
   mute() { $(".mute", this.root).innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/>${this.sound.off ? '<path d="M16 9l6 6m0-6l-6 6"/>' : '<path d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/>'}</svg>`; }
   /** keeps the phone from falling asleep while the balls fly */
   async awake() { try { if (navigator.wakeLock) { this.lock = await navigator.wakeLock.request("screen"); return; } } catch {} if (this.film) { this.film.play().catch(() => {}); return; } const v = this.film = document.createElement("video"); v.src = "awake.mp4"; v.loop = v.muted = v.playsInline = true; v.setAttribute("playsinline", ""); v.className = "film"; document.body.append(v); v.play().catch(() => {}); }
-  closed(why, extra) { if (why === "game" && extra) { location.replace(location.href.replace("/cannonball/", `/${extra}/`)); return; } this.root.className = "dead"; this.planning = false; this.say(WHY[why] || "The line is gone."); }
+  closed(why, extra) { const other = why === "game" && /^[a-z]{1,20}$/.test(extra) && extra; if (other) location.replace(`https://rquw.github.io/${other}/#${this.room.code}`); this.root.className = "dead"; this.planning = false; this.say(other ? `This code is for ${other.toUpperCase()}.` : WHY[why] || "The line is gone."); }
 
   message(d) {
     if (typeof d !== "string") { const u = new Uint8Array(d); if (u[0] === 1) this.aim.picture(u[1], URL.createObjectURL(new Blob([u.subarray(2)], { type: "image/jpeg" }))); else if (u[0] > 1) { this.live.feed(u); if (!this.shown) { this.shown = true; this.root.classList.add("seen"); } } return; }
