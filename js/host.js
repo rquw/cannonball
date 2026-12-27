@@ -2,7 +2,7 @@
 import { MOST, LETTERS, TWISTS } from "./game.js"; import { COLORS, NAMES } from "./render.js"; import { Host, SERVER, clock } from "./rooms.js"; import { Chat } from "./chat.js"; import { qr, path } from "./qr.js"; import { words, setWord } from "./letters.js"; import { Aim } from "./aim.js"; import { Camera } from "./live.js";
 export const PAGE = "rquw.github.io/cannonball", $ = (s, r = document) => r.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pick = l => l[Math.floor(Math.random() * l.length)], mix = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, SEATED = 65535;
-const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, session = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem("party." + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem("party." + k, JSON.stringify(v)); } catch {} } }, session = { get(k) { try { return JSON.parse(sessionStorage.getItem("party." + k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem("party." + k, JSON.stringify(v)); } catch {} } };
 
 export class HostGame {
   constructor(root, scene, sound, app, leave) {

@@ -3,7 +3,7 @@ const PITCH = [0.92, 0.97, 1, 1.04, 1.09], EXACT = new Set(["drums", "whistle", 
 // one ball touches many stones at once: how long a sound keeps its own kind quiet, unless the next one is much louder
 const GAP = { stone: 0.26, thud: 0.26, crumble: 0.2, wood: 0.14, plop: 0.1, splash: 0.3, collapse: 0.6, smack: 0.3, boom: 0.1 };
 export class Sound {
-  constructor() { this.data = {}; this.last = {}; this.level = 0; try { this.off = localStorage.getItem("mute") === "1"; } catch { this.off = false; } }
+  constructor() { this.data = {}; this.last = {}; this.level = 0; try { this.off = localStorage.getItem("party.mute") === "1"; } catch { this.off = false; } }
   /** has to be called from a click or a key press, browsers insist on that */
   start() {
     if (this.a) { if (this.a.state !== "running") this.a.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -11,7 +11,7 @@ export class Sound {
     fetch(new URL("../sounds.pack", import.meta.url)).then(r => r.arrayBuffer()).then(b => { const n = new DataView(b).getUint32(0, true); let at = 4 + n; for (const [name, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))) { a.decodeAudioData(b.slice(at, at += size)).then(d => { d.skip = lead(d); (this.data[name] ||= []).push(d); if (name === "sea") this.loop(d); }).catch(() => {}); } }).catch(() => {});
     document.addEventListener("visibilitychange", () => { if (!document.hidden && a.state !== "running") a.resume(); });
   }
-  mute(off) { this.off = off; try { localStorage.setItem("mute", off ? "1" : "0"); } catch {} if (this.out) this.out.gain.setTargetAtTime(off ? 0 : 0.85, this.a.currentTime, 0.02); }
+  mute(off) { this.off = off; try { localStorage.setItem("party.mute", off ? "1" : "0"); } catch {} if (this.out) this.out.gain.setTargetAtTime(off ? 0 : 0.85, this.a.currentTime, 0.02); }
   /** "ouch.4" is the voice of the king with colour 4 */
   play(what, loud = 1, x = 0.5) {
     const a = this.a; if (!a || a.state !== "running" || this.off) return; const [name, who] = what.split("."), c = who === undefined ? -1 : +who, key = c < 0 ? name : name + "ABC"[c % 3], l = this.data[key]; if (!l) return; const t = a.currentTime, p = this.last[key] || [-1, -9, 0]; if (t - p[1] < 0.03 || t - p[1] < (GAP[name] || 0) && loud < p[2] * 1.8) return;
