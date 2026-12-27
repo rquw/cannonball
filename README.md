@@ -26,7 +26,7 @@ Alone at the computer: PLAY HERE.
 
 ## For streams
 
-Turn on ONLINE and leave the code on screen. Your address stays private, all traffic goes through the server. Type in your Twitch channel and the chat gets its own castle:
+Turn on ONLINE and leave the code on screen. Your address stays private, all traffic goes through the server. The game goes on when another window covers it. Type in your Twitch channel and the chat gets its own castle:
 
 | | |
 |---|---|
