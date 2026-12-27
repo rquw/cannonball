@@ -3,15 +3,15 @@ import { physics } from "./physics.js"; import { Stage, View, V, M } from "./ren
 const WIDE = 640, HIGH = WIDE / PORTRAIT;
 
 export class Scene {
-  constructor(canvas, over) { this.canvas = canvas; this.over = over; this.scale = null; this.gaps = []; this.queue = []; this.gone = 0; }
+  constructor(canvas, over) { this.canvas = canvas; this.over = over; this.scale = null; this.gaps = []; this.crawl = 0; this.queue = []; this.gone = 0; }
   async open() { this.ph = await physics(); this.st = new Stage(this.canvas); this.view = new View(this.st); this.small = new View(this.st); this.hud = new Hud(this.over); this.grab = document.createElement("canvas"); this.grab.width = WIDE; this.grab.height = HIGH; this.pen = this.grab.getContext("2d"); return this; }
   /** a new game on an empty sea. on: what Game reports */
   play(on = {}) { this.ph.start(); this.st.cloud = []; this.st.lamps = []; this.st.hits = []; this.hud.words = []; this.queue = []; this.game = new Game(this.ph, this.st, { ...on, word: (t, c, h) => { if (!this.silent) this.hud.say(t, c, h); on.word?.(t, c); } }); this.mood(); return this.game; }
   mood(i = [0, 1, 2, 0, 3][Math.floor(Math.random() * 5)]) { this.st.setMood(i); }
-  start() { if (this.halt) return; this.at = performance.now(); this.halt = steady(t => this.frame(t), () => !!this.needed?.()); }
+  start() { if (this.halt) return; this.at = performance.now(); this.halt = steady((t, spare) => this.frame(t, spare), () => !!this.needed?.()); }
   stop() { this.halt?.(); this.halt = null; }
-  frame(now) {
-    const gap = now - this.at; this.at = now; if (!this.game) return; const dt = Math.min(0.05, Math.max(0.001, gap / 1000)); if (document.hidden) this.gaps = []; else this.pace(gap); this.draw(dt); this.each?.(now, dt);
+  frame(now, spare) {
+    const gap = now - this.at; this.at = now; if (!this.game) return; const dt = Math.min(0.05, Math.max(0.001, gap / 1000)); if (document.hidden || spare) this.gaps = []; else this.pace(gap); this.draw(dt); this.each?.(now, dt);
   }
   draw(dt) {
     const c = this.canvas, d = Math.min(devicePixelRatio || 1, 2), w = Math.max(320, Math.round(innerWidth * d)), h = Math.max(240, Math.round(innerHeight * d)), g = this.game, st = this.st; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.scale ??= Math.min(1, Math.sqrt(1.6e6 / (w * h))); this.hud.size(w, h); g.aspect = w / h; this.view.size(w * this.scale, h * this.scale);
@@ -19,7 +19,9 @@ export class Scene {
   }
   /** as sharp as the machine can do without getting slow */
   pace(gap) {
-    if (gap > 250) { this.gaps = []; return; } this.gaps.push(gap); if (this.gaps.length < 45) return; const l = [...this.gaps].sort((a, b) => a - b), mid = l[22], full = innerWidth * innerHeight * Math.min(devicePixelRatio || 1, 2) ** 2, most = Math.min(1, Math.sqrt(4.2e6 / full)), least = Math.min(1, Math.sqrt(2.6e5 / full)); this.gaps = []; this.best = Math.min(this.best || 99, Math.max(6.5, l[4]));
+    const full = innerWidth * innerHeight * Math.min(devicePixelRatio || 1, 2) ** 2, most = Math.min(1, Math.sqrt(4.2e6 / full)), least = Math.min(1, Math.sqrt(2.6e5 / full));
+    if (gap > 250) { this.gaps = []; if (gap < 700 && ++this.crawl > 3) { this.crawl = this.good = this.top = 0; this.scale = Math.max(least, this.scale * 0.6); } return; } this.crawl = 0;      // four pictures in a row that took ages
+    this.gaps.push(gap); if (this.gaps.length < 45) return; const l = [...this.gaps].sort((a, b) => a - b), mid = l[22]; this.gaps = []; this.best = Math.min(this.best || 99, Math.max(6.5, l[4]));
     const slow = mid > Math.max(18.5, this.best * 1.25); if (slow) { this.good = 0; this.top = this.scale; this.scale = Math.max(least, this.scale * (mid > 30 ? 0.72 : 0.87)); } else if (++this.good > ((this.top || 9) > this.scale * 1.09 ? 3 : 25) && this.scale < most) { this.good = 0; this.scale = Math.min(most, this.scale * 1.08); }
   }
   // ---- still pictures of the castles, for aiming on the phones
