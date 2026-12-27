@@ -78,7 +78,7 @@ export class HostGame {
 
   // ---- matches
   lobby() {
-    clearTimeout(this.timer); this.again = false; this.options = null; this.plans = null; this.shots = []; this.game = this.scene.play({ sound: (n, l, x) => this.hear(n, l, x), change: () => this.changed(), plan: () => this.planned(), end: p => this.ended(p), settled: () => this.settled(), hit: (by, p) => this.struck(by, p), back: p => { const w = this.table.find(t => t.c === p.c)?.who; if (w?.n) this.room.send(w.n, "x|back"); } }); this.game.room = this.table.length ? null : null; this.closeDesk(); this.seats(); this.room?.send(SEATED, "new");
+    clearTimeout(this.timer); $(".start i", this.root).style.animation = "none"; this.again = false; this.options = null; this.plans = null; this.shots = []; this.game = this.scene.play({ sound: (n, l, x) => this.hear(n, l, x), change: () => this.changed(), plan: () => this.planned(), end: p => this.ended(p), settled: () => this.settled(), hit: (by, p) => this.struck(by, p), back: p => { const w = this.table.find(t => t.c === p.c)?.who; if (w?.n) this.room.send(w.n, "x|back"); } }); this.game.room = this.table.length ? null : null; this.closeDesk(); this.seats(); this.room?.send(SEATED, "new");
   }
   start() {
     if (this.phase !== "lobby" && !(this.phase === "end" && this.again)) return; this.sound.start(); clearTimeout(this.timer); $(".twitch", this.root).hidden = true; if (this.phase === "end") { if (this.waiting.length && this.table.length < MOST) this.lobby(); else this.rotate(); } this.again = false; this.game.begin(); this.game.room = null; this.paint(); this.tell();
