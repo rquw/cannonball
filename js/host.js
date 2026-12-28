@@ -27,7 +27,7 @@ export class HostGame {
   // ---- the room
   where(online, first) {
     if (!first && online === this.online) return; const before = this.room, wasOwn = !!this.app && !this.online; this.online = online; store.set("online", online); if (before) before.on = {}; this.people = this.people.filter(p => p.here); for (const t of this.table) if (t.who && !t.who.here) t.who = null; const own = !!this.app && !online, base = own ? this.app.base : SERVER, kept = first && session.get("room" + own);
-    this.code = null; this.room = new Host("cannonball", { base, p2p: !online && !own, code: kept?.code, key: kept?.key, on: { open: c => { if (before && !before.over) { before.all("move|" + (own ? `http://${this.app.ip}:${this.app.port}/` : wasOwn ? `https://${PAGE}/#${c}` : c)); setTimeout(() => before.close(), 1200); } this.code = c; session.set("room" + own, { code: c, key: this.room.key }); this.card(); }, back: () => this.card(), lost: () => this.card(), join: n => { this.room.quiet(n, true); this.room.send(n, "who"); }, leave: n => this.gone(n), message: (n, d) => this.message(n, d) } });
+    this.code = null; this.room = new Host("cannonball", { base, p2p: !online && !own, code: kept?.code, key: kept?.key, on: { open: c => { if (before && !before.over) { before.all("move|" + (own ? `http://${this.app.ip}:${this.app.port}/` : wasOwn ? `https://${PAGE}/#${c}` : c)); setTimeout(() => before.close(), 1200); } this.code = c; session.set("room" + own, { code: c, key: this.room.key }); this.card(); }, back: () => { this.card(); this.room.all("who"); }, lost: () => this.card(), join: n => { this.room.quiet(n, true); this.room.send(n, "who"); }, leave: n => this.gone(n), message: (n, d) => this.message(n, d) } });
     for (const b of this.root.querySelectorAll(".mode button")) b.setAttribute("aria-checked", (b.dataset.m === "1") === online); if (!first) this.seats(); this.card();
   }
   card() {
@@ -47,7 +47,7 @@ export class HostGame {
   }
   seatOf(who) { const i = this.table.findIndex(t => t.who === who); return i < 0 ? null : this.game.p.find(p => p.c === this.table[i].c); }
   admit(n, name) {
-    const id = this.room.players.get(n)?.id || "n" + n; if (this.banned.has(id)) { this.room.kick(n); return; } name = [...name.replace(/[\u0000-\u001f<>|]/g, "").trim()].slice(0, 10).join(""); let p = this.people.find(p => p.id === id); if (p) { if (p.n !== n && p.n) this.room.kick(p.n); Object.assign(p, { n, name, left: 0, told: null, quiet: true }); } else { p = { id, n, name, wins: 0, quiet: true }; this.people.push(p); } this.sit(p); this.seats(); this.welcome(p);
+    const id = this.room.players.get(n)?.id || "n" + n; if (this.banned.has(id)) { this.room.kick(n); return; } name = [...name.replace(/[\u0000-\u001f<>|]/g, "").trim()].slice(0, 10).join(""); let p = this.people.find(p => p.id === id); if (p?.n > n) { this.room.kick(n, true); return; } if (p) { const was = p.n; Object.assign(p, { n, name, left: 0, told: null, quiet: true }); if (was && was !== n) this.room.kick(was, true); } else { p = { id, n, name, wins: 0, quiet: true }; this.people.push(p); } this.sit(p); this.seats(); this.welcome(p);
   }
   /** a castle for somebody new: one of the bots goes, otherwise a new island rises */
   sit(p) {

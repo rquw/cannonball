@@ -105,6 +105,10 @@ export class Aim {
   up(e) { const t = this.touch; if (!t || t.id !== e.pointerId) return; this.touch = null; if (this.locked) return; if (t.far) { if (this.kind === "aim") this.tell(true); return; } const x = (e.clientX - t.r.left) / t.r.width, y = (e.clientY - t.r.top) / t.r.height, i = this.kind === "hide" || this.kind === "aim" ? this.near(x, y, Math.max(0.11, 34 / t.r.width)) : -1; if (i >= 0) this.tapSpot(i); else if (this.kind === "aim") this.mark({ at: this.at, x: Math.max(0.02, Math.min(0.98, x)), y: Math.max(0.02, Math.min(0.98, y)), spot: -1 }); }
   fire() { if (this.locked || !this.s) return; const me = this.s.l[this.s.me]; if (me.a && this.hidden === null) { this.show("hide"); return; } if (this.tab === "hide") { this.show("aim"); return; } if (typeof this.at === "number" && this.shots.length < this.s.b) return; clearTimeout(this.soon); this.shots.forEach((q, k) => { this.cur = k; this.tell(true); }); this.locked = true; this.send("f|1"); this.sound("ready"); navigator.vibrate?.([14, 40, 24]); this.paint(); }
   change() { if (!this.locked) return; this.locked = false; this.send("f|0"); this.paint(); }
+  /** the line was down for a moment and the game may have missed something: say it all again */
+  again(hidden) {
+    if (typeof this.at !== "number") this.send(this.at === "build" ? "b" : "o"); if (hidden !== null && hidden !== this.hidden) { this.hidden = hidden; this.send("h|" + hidden); } const cur = this.cur, lock = this.locked; this.locked = false; this.shots.forEach((q, k) => { this.cur = k; this.tell(true); }); this.cur = cur; this.locked = lock; if (lock !== !!this.s.lock) this.send("f|" + (lock ? 1 : 0)); this.paint();
+  }
   /** the game did not accept it, for example because somebody else was faster at the balloon */
   refuse() { this.locked = false; this.taken(); }
   taken() { if (!this.s) return; if (this.s.o === 1) this.s.o = 2; if (this.at === "balloon" && !this.locked) this.at = null; const h = this.hidden; this.set(this.s); this.hidden = h; if (this.at === null) this.at = this.s.l.findIndex((q, i) => i !== this.s.me && q.a); this.paint(); }
