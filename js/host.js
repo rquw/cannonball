@@ -68,7 +68,8 @@ export class HostGame {
       const want = Math.max(2, this.size, this.table.filter(t => t.who || t.crowd).length); while (this.table.length > want) { const i = this.table.findLastIndex(t => !t.who && !t.crowd); if (i < 0) break; this.table.splice(i, 1); } while (this.table.length < want) this.table.push({ c: this.color(), who: null }); }
     if (this.game) this.game.seat(this.names()); this.hush(); this.paint(); this.tell();
   }
-  names() { return this.table.map(t => ({ c: t.c, name: t.crowd ? "CROWD" : t.who?.name || (t.who?.here ? "YOU" : ""), human: !!t.who, bot: !t.who && !t.crowd, crowd: !!t.crowd, wins: t.who?.wins || t.wins || 0 })); }
+  /** whoever plays at the host is YOU, but only as long as nobody else is there to read it */
+  names() { const me = this.people.some(p => !p.here) ? "HOST" : "YOU"; return this.table.map(t => ({ c: t.c, name: t.crowd ? "CROWD" : t.who?.name || (t.who?.here ? me : ""), human: !!t.who, bot: !t.who && !t.crowd, crowd: !!t.crowd, wins: t.who?.wins || t.wins || 0 })); }
   /** a dozen people without a castle can still watch on their phones, a whole audience looks at the stream */
   hush() { if (!this.room) return; const l = this.waiting; this.many = l.length > (this.many ? 8 : 12); let back = false; for (const p of this.people) { if (!p.n) continue; const q = this.many && l.includes(p); if (p.quiet === q) continue; if (p.quiet) back = true; p.quiet = q; this.room.quiet(p.n, q); if (!q && this.plans && (this.seatOf(p) || this.shares(p))) for (const s of this.shots) if (s) this.room.send(p.n, s.data); } if (back && this.online && this.lens) this.eye.again(); }
   /** what each phone needs to know, only when it changed */
@@ -97,7 +98,7 @@ export class HostGame {
   }
   /** does a castle look different than on the last picture? */
   look(p) { const g = this.game; return [p.castle, p.form, g.ph.ganz(p.castle).toFixed(4), g.seaTo, p.x.toFixed(1), g.ph.unruhe ? p.rubble || 0 : 0].join(); }
-  sheetFor(who) { const s = this.seatOf(who), p = s || this.shares(who), t = this.plans, b = this.game.balloon; return { ...t, end: Math.round(clock() + Math.max(0, this.game.left) * 1000), b: s ? t.b : 1, o: s && b ? (b.by && b.by !== s ? 2 : 1) : 0, me: p ? p.i : -1, hide: (s ? s.hide : this.hides.get(who.id)) ?? null, build: s?.rebuilds ?? 0, spare: p?.spare ? 1 : 0, lock: (s ? s.ready : this.fired.has(who.id)) ? 1 : 0 }; }
+  sheetFor(who) { const s = this.seatOf(who), p = s || this.shares(who), t = this.plans, b = this.game.balloon; return { ...t, l: t.l.map((q, i) => ({ ...q, n: this.game.p[i]?.name ?? q.n })), end: Math.round(clock() + Math.max(0, this.game.left) * 1000), b: s ? t.b : 1, o: s && b ? (b.by && b.by !== s ? 2 : 1) : 0, me: p ? p.i : -1, hide: (s ? s.hide : this.hides.get(who.id)) ?? null, build: s?.rebuilds ?? 0, spare: p?.spare ? 1 : 0, lock: (s ? s.ready : this.fired.has(who.id)) ? 1 : 0 }; }
   ended(p) { const t = this.table.find(t => t.c === p.c); if (t?.who) t.who.wins++; else if (t) t.wins = (t.wins || 0) + 1; clearTimeout(this.timer); this.timer = setTimeout(() => { this.again = true; this.paint(); this.tell(); if (this.online && this.people.some(p => p.n)) { const i = $(".start i", this.root); i.style.animation = "none"; i.offsetWidth; i.style.animation = "fill 16s linear forwards"; this.timer = setTimeout(() => this.start(), 16000); } }, 4200); this.tell(); }
   struck(by, p) { const at = t => this.table.find(x => x.c === t.c)?.who; if (p && at(p)?.n) this.room.send(at(p).n, "x|ouch"); if (by && at(by)?.n) this.room.send(at(by).n, "x|hit"); }
 
