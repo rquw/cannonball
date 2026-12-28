@@ -29,6 +29,6 @@ export class Scene {
   photo() {
     const q = this.queue[0], g = this.game, k = Math.min(1, this.canvas.width / WIDE, this.canvas.height / HIGH), w = Math.round(WIDE * k), h = Math.round(HIGH * k); this.small.size(w, h); this.small.draw(g.portrait(q.p), { tw: w, th: h, first: q.n === 0, smoke: false, keep: 1 - 1 / Math.min(12, q.n + 1.01), force: true }); if (++q.n < 9) return; this.queue.shift(); this.pen.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, WIDE, HIGH); const done = this.done, i = q.p.i; this.grab.toBlob(b => done(i, b), "image/jpeg", 0.8);
   }
-  /** chest of a king on every spot, as seen on the portrait: [x, y, still there] */
-  spots(p) { const c = this.game.portrait(p), m = M.mul(M.lens(c.fov, PORTRAIT, 5, 2600), M.look(c.eye, c.look)); return p.spots.map(s => { const q = M.apply(m, V.add(s.p, [0, CHEST, 0.5])); return [+(q[0] / 2 + 0.5).toFixed(4), +(0.5 - q[1] / 2).toFixed(4), s.ok ? 1 : 0]; }); }
+  /** chest of a king on every spot, as seen on the portrait: [x, y, 1 it stands, 0 it is gone, -1 it is under water] */
+  spots(p) { const c = this.game.portrait(p), m = M.mul(M.lens(c.fov, PORTRAIT, 5, 2600), M.look(c.eye, c.look)); return p.spots.map(s => { const q = M.apply(m, V.add(s.p, [0, CHEST, 0.5])); return [+(q[0] / 2 + 0.5).toFixed(4), +(0.5 - q[1] / 2).toFixed(4), s.ok ? 1 : s.wet ? -1 : 0]; }); }
 }

@@ -80,11 +80,11 @@ export class Game {
     this.tide = Math.max(0, this.round - this.sudden - (this.big ? 6 : 8)) * 3; this.seaTo = this.twist === "FLOOD" ? Math.max(19, this.tide) : this.tide; if (this.twist === "FLOOD") this.on.sound("flood", 0.8, 0.5);
     for (const p of this.p) { p.plan = null; p.ready = false; p.hide = null; p.where = "boat"; p.hop = 0; p.think = rnd(2.5, 8.5); p.hurt = false; }
     this.look({ all: true }, 0.9); if (this.twist) { this.on.word(this.twist, "twist"); this.on.sound("twist", 0.8, 0.5); } if (this.shotsEach > two) { if (this.twist) yield 1.5; this.on.word("TWO BALLS", null, 1.3); this.on.sound("drums", 0.8, 0.5); } yield 0.5; yield () => Math.abs(this.sea - this.seaTo) < 0.3; for (const p of this.p) p.spots = this.spots(p); if (this.round >= 2 && Math.random() < 0.35) this.fly();
-    this.limit = this.left = (this.round <= 2 ? 34 : 24) + (this.p.some(p => p.crowd) ? 6 : 0); this.on.plan(); this.on.change(); let calm = 0, tick = 6;
+    this.limit = this.left = this.round <= 2 ? 34 : 24; this.on.plan(); this.on.change(); let calm = 0, tick = 6;
     while (this.left > 0) {
       yield 0; this.left -= this.dt; for (const p of this.p) if (!p.human && !p.crowd && !p.ready && this.limit - this.left > p.think) this.decide(p); const past = this.limit - this.left, wait = this.p.filter(p => (p.human || p.crowd) && (p.alive || p.spare)); if (!wait.length && past > 4) break;
-      // a stream runs some seconds late, so the crowd gets its time, more of it when it said something last round
-      if (wait.length && wait.every(p => p.crowd ? past > (p.lively ? 18 : 12) : p.ready)) { calm += this.dt; if (calm > 1.1) break; } else calm = 0; if (this.left < tick - 1 && tick > 1 && calm === 0) { tick--; this.on.sound("tick", 0.5 + (6 - tick) * 0.08, 0.5); }
+      // a crowd is never complete, so nobody has to wait for all of it
+      if (wait.length && wait.every(p => p.ready || p.crowd && past > (p.lively ? 18 : 12))) { calm += this.dt; if (calm > 1.1) break; } else calm = 0; if (this.left < tick - 1 && tick > 1 && calm === 0) { tick--; this.on.sound("tick", 0.5 + (6 - tick) * 0.08, 0.5); }
     }
     this.left = 0; for (const p of this.p) { if (p.crowd) this.together(p); else if (!p.ready && !p.human) this.decide(p); if (p.alive && p.hide === null) { const ok = this.free(p); p.hide = pick(ok); } }
   }
@@ -174,7 +174,7 @@ export class Game {
   *settle() {
     this.phase = "settle"; this.look({ all: true }, 0.9); this.twist = null; this.ph.schwere(this.gravity = 42); for (const p of this.p) p.where = "boat"; yield 0.6; const back = this.p.filter(p => p.saved); let l = this.living(); if (!l.length) { l = this.p.filter(p => p.out === this.round); if (this.sudden) { const most = Math.max(...l.map(p => p.hits || 0)); this.champion = pick(l.filter(p => (p.hits || 0) === most)); this.champion.alive = true; this.champion.hearts = 1; yield* this.repair(this.champion, 1.2); return true; } this.sudden = this.round; for (const p of l) { p.hearts = 1; p.alive = true; } this.on.word("DRAW", null, 1.4); this.on.sound("bell", 0.8, 0.5); yield* this.all(l.map(p => this.repair(p, 1.4))); this.on.change(); yield 0.4; }
     for (const p of back) { p.saved = false; p.spare = false; p.alive = true; p.hearts = 1; this.on.word("BACK", p.c, 1.3); this.on.back?.(p); this.on.sound("back." + p.c, 1, this.side(p.x)); this.on.sound("fanfare", 0.5, this.side(p.x)); yield* this.repair(p, 1.4); this.ph.konfetti(p.x, 40, p.z, p.c, 80); this.on.change(); yield 0.3; } l = this.living();
-    if (l.length === 1) { this.champion = l[0]; return true; } const people = this.p.filter(p => p.human || p.crowd); if (people.length && !people.some(p => p.alive || p.spare)) { this.champion = l.reduce((a, b) => b.hearts > a.hearts ? b : a); return true; } this.on.settled?.(); yield 0.5; return false;
+    if (l.length === 1) { this.champion = l[0]; return true; } const people = this.p.filter(p => p.human || p.crowd); if (people.length && !people.some(p => p.alive || p.spare)) { this.champion = l.reduce((a, b) => b.hearts > a.hearts ? b : a); return true; } yield 0.5; return false;
   }
   *all(gens) { const l = gens.map(g => this.run(g)); yield () => l.every(j => j.over); }
   *party() {

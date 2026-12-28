@@ -6,7 +6,7 @@ Hide your king. Guess where the others are hiding. Fire.
 
 ![](preview.jpg)
 
-One screen is the host and shows the sea. Everybody else plays with a phone. Two to eight castles, bots fill the empty ones.
+One screen is the host and shows the sea. Phones join it, and whoever sits at the screen can play right there. Two to eight castles, bots fill the empty ones.
 
 ## A round
 
@@ -18,23 +18,19 @@ Three hearts each, and a round never costs more than one. Castles stay broken un
 
 ## Join
 
-**LOCAL**: everybody is in the room and looks at the same screen. Scan the code. In the same wifi the phones talk to the screen directly.
+With a phone: scan the code, or open the page and type the five digits.
 
-**ONLINE**: everybody is somewhere else. Go to the page, tap JOIN, type the five digits. Phones show the game too.
+At the screen itself: click JOIN HERE. If nobody else is there, START is enough.
 
-Alone at the computer: PLAY HERE.
+**LOCAL**: everybody is in the room and looks at the same screen. In the same wifi the phones talk to the screen directly.
+
+**ONLINE**: everybody is somewhere else and sees the game on their own screen. Copy the link and send it to them.
+
+More people than castles? The rest shares one. Its cannon goes where most of them aim.
 
 ## For streams
 
-Turn on ONLINE and leave the code on screen. Your address stays private, all traffic goes through the server. The game goes on when another window covers it. Type in your Twitch channel and the chat gets its own castle:
-
-| | |
-|---|---|
-| `B3` | shoots at castle B, spot 3. The most wanted shot is fired. |
-| `3` | hides the king on spot 3. Anybody can read the chat, so he picks one of the wishes. |
-| `1` `2` `3` | while the balls are flying: what happens next round |
-
-Viewers from YouTube or anywhere else open the page and type the code. When all castles are taken they play the crowd. Click on a player to remove them.
+Turn on ONLINE and leave the code on screen. Your address stays private, all traffic goes through the server. The game goes on when another window covers it. Click on a player to remove them.
 
 ## Download
 

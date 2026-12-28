@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <title>CANNONBALL</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="description" content="Hide your king. Guess where the others are hiding. Fire. A party game for two to eight castles, with phones or with a whole chat.">
+<meta name="description" content="Hide your king. Guess where the others are hiding. Fire. A party game for two to eight castles, everybody plays with their phone.">
 <meta name="theme-color" content="#0E2A35">
 <meta property="og:title" content="CANNONBALL"><meta property="og:description" content="Hide your king. Guess where the others are hiding. Fire."><meta property="og:image" content="https://rquw.github.io/cannonball/preview.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="sea"></canvas><canvas id="over"></canvas>
-<main id="home"><h1 data-word="CANNONBALL" data-most="0.2"></h1><nav><button class="host" aria-label="Host"><span data-word="HOST"></span></button><button class="join" aria-label="Join"><span data-word="JOIN"></span></button></nav><a class="get" hidden></a></main>
-<section id="join"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><form novalidate><label>Code<input name="code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="5" placeholder="12345"></label><label>Name<input name="name" maxlength="10" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="or leave it empty"></label><button aria-label="Go"><span data-word="GO"></span></button></form></section>
+<main id="home"><h1 data-word="CANNONBALL" data-most="0.2"></h1><nav><button class="host" aria-label="Host a game"><span data-word="HOST"></span><small>New game on this screen</small></button><button class="join" aria-label="Join a game"><span data-word="JOIN"></span><small>I have a code</small></button></nav><a class="get" hidden></a></main>
+<section id="join"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h1 data-word="CANNONBALL" data-most="0.2"></h1><form novalidate><label>Code<input name="code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="5" placeholder="12345"></label><label>Name<input name="name" maxlength="10" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="or leave it empty"></label><button aria-label="Join"><span data-word="JOIN"></span></button></form><button class="other">or host a game here</button></section>
 <section id="host"></section>
 <section id="pad"></section>
 <p id="sorry" hidden>This browser cannot draw the castles. Try a newer one, or join with your phone.</p>
